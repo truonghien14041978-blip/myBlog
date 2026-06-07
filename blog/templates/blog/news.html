@@ -1,0 +1,137 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lotteria Menu - Simple Alert</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { background-color: #f8fafc; padding: 20px; }
+        .container { max-width: 1240px; margin: 0 auto; position: relative; }
+        
+        /* Search Box */
+        .search-container { margin-bottom: 25px; display: flex; justify-content: center; }
+        .search-box { width: 100%; max-width: 500px; position: relative; }
+        .search-box input { width: 100%; padding: 12px 20px 12px 45px; border: 2px solid #e2e8f0; border-radius: 30px; outline: none; transition: 0.3s; }
+        .search-box input:focus { border-color: #ff4f64; box-shadow: 0 4px 12px rgba(255, 79, 100, 0.1); }
+        .search-box i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+
+        /* Menu Scroll */
+        .menu-scroll { display: flex; gap: 16px; overflow-x: auto; padding: 10px 5px 25px 5px; margin-bottom: 20px; scrollbar-width: none; }
+        .menu-scroll::-webkit-scrollbar { display: none; }
+        .menu-item { text-align: center; min-width: 92px; cursor: pointer; text-decoration: none; transition: 0.2s; }
+        .menu-item:hover { transform: translateY(-3px); }
+        .img-box { width: 82px; height: 82px; border-radius: 24px; margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center; border: 2px solid transparent; overflow: hidden; padding: 8px; }
+        
+        /* Category Colors */
+        .bg-bestseller { background-color: #eae7f6; border-color: #d1caed; }
+        .bg-promotion { background-color: #d7f0ff; border-color: #b3e0ff; }
+        .bg-drinks { background-color: #fcece8; border-color: #fad2c8; }
+        .bg-side { background-color: #e3f5eb; border-color: #c2ebd3; }
+        .bg-rice-spaghetti { background-color: #ffe6eb; border-color: #ffccd5; }
+        .bg-pack { background-color: #f7e6f0; border-color: #eecce1; } 
+        .bg-combo { background-color: #fff1d6; border-color: #ffe0a3; }
+        .bg-chicken-set { background-color: #fbf0e1; border-color: #f5dcbe; }
+        .bg-chicken { background-color: #e6f6f7; border-color: #c7edf0; }
+        .bg-burger { background-color: #e5f5e8; border-color: #c3ebd2; }
+
+        .menu-item:hover .img-box, .menu-item.active .img-box { border-color: #ff4f64 !important; box-shadow: 0 4px 12px rgba(255, 79, 100, 0.15); }
+        .img-box img { width: 100%; height: 100%; object-fit: contain; border-radius: 14px; }
+        .menu-item p { font-size: 13px; font-weight: 600; color: #4f5e71; line-height: 1.3; }
+        .menu-item.active p, .menu-item:hover p { color: #ff4f64; }
+
+        /* Products Grid */
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; }
+        .card { background: #ffffff; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; position: relative; transition: 0.3s; }
+        .card.hidden { display: none !important; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08); }
+        .btn-heart { position: absolute; top: 15px; right: 15px; background: rgba(255, 255, 255, 0.8); border: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #cbd5e1; transition: 0.2s; z-index: 2; }
+        .btn-heart.liked, .btn-heart:hover { color: #ff4f64; }
+        .btn-heart.liked { background: #fff0f1; }
+        .card-img-holder { width: 100%; height: 170px; display: flex; align-items: center; justify-content: center; margin-bottom: 15px; overflow: hidden; }
+        .card-img-holder img { max-width: 100%; max-height: 100%; object-fit: contain; transition: 0.4s; }
+        .card:hover .card-img-holder img { transform: scale(1.1); }
+        .card-title { font-size: 18px; font-weight: 700; color: #1e293b; margin-bottom: 6px; }
+        .card-desc { font-size: 13px; color: #64748b; line-height: 1.4; margin-bottom: 20px; min-height: 40px; }
+        .card-action { display: flex; justify-content: space-between; align-items: flex-end; }
+        .price-current { color: #ff4f64; font-size: 22px; font-weight: 700; }
+        .price-old { color: #94a3b8; font-size: 13px; text-decoration: line-through; margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+        .btn-add { width: 40px; height: 40px; background-color: #ff4f64; color: white; border: none; border-radius: 10px; font-size: 24px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-add:hover { background-color: #e13b4f; transform: scale(1.1); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="search-container"><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="searchInput" placeholder="Tìm món ăn ngon..."></div></div>
+        
+        <div class="menu-scroll">
+            <a href="#" class="menu-item active" data-category="all"><div class="img-box bg-bestseller"><img src="{% static 'blog/images/bestseller.jpg' %}"></div><p>Bestseller</p></a>
+            <a href="#" class="menu-item" data-category="promotion"><div class="img-box bg-promotion"><img src="{% static 'blog/images/promotion.jpg' %}"></div><p>Promotion</p></a>
+            <a href="#" class="menu-item" data-category="drinks"><div class="img-box bg-drinks"><img src="{% static 'blog/images/drinks.png' %}"></div><p>Drinks</p></a>
+            <a href="#" class="menu-item" data-category="side"><div class="img-box bg-side"><img src="{% static 'blog/images/side.jpg' %}"></div><p>Side</p></a>
+            <a href="#" class="menu-item" data-category="rice-spaghetti"><div class="img-box bg-rice-spaghetti"><img src="{% static 'blog/images/rice_spaghetti.jpg' %}"></div><p>Rice & Spaghetti</p></a>
+            <a href="#" class="menu-item" data-category="pack"><div class="img-box bg-pack"><img src="{% static 'blog/images/pack.jpg' %}"></div><p>Pack</p></a>
+            <a href="#" class="menu-item" data-category="combo"><div class="img-box bg-combo"><img src="{% static 'blog/images/combo.jpg' %}"></div><p>Combo</p></a>
+            <a href="#" class="menu-item" data-category="chicken-set"><div class="img-box bg-chicken-set"><img src="{% static 'blog/images/chicken_set.jpg' %}"></div><p>Chicken Set</p></a>
+            <a href="#" class="menu-item" data-category="chicken"><div class="img-box bg-chicken"><img src="{% static 'blog/images/chicken.jpg' %}"></div><p>Chicken</p></a>
+            <a href="#" class="menu-item" data-category="burger"><div class="img-box bg-burger"><img src="{% static 'blog/images/burger.jpg' %}"></div><p>Burger</p></a>
+        </div>
+
+        <div class="products-grid">
+            <div class="card" data-category="all promotion chicken burger combo">
+                <button class="btn-heart"><i class="fa-solid fa-heart"></i></button>
+                <div class="card-img-holder"><img src="{% static 'blog/images/ron_rang_1.webp' %}"></div>
+                <div class="card-title">Rộn Ràng 1</div><div class="card-desc">02 Fried Chicken<br>01 Bulgogi Burger</div>
+                <div class="card-action"><div class="price-group"><span class="price-current">195.000 đ</span><span class="price-old"><i class="fa-solid fa-tags"></i> 236.000 đ</span></div><button class="btn-add">+</button></div>
+            </div>
+            <div class="card" data-category="all promotion chicken burger pack">
+                <button class="btn-heart"><i class="fa-solid fa-heart"></i></button>
+                <div class="card-img-holder"><img src="{% static 'blog/images/ron_rang_2.webp' %}"></div>
+                <div class="card-title">Rộn Ràng 2</div><div class="card-desc">04 Fried Chicken<br>01 Bulgogi Burger</div>
+                <div class="card-action"><div class="price-group"><span class="price-current">280.000 đ</span><span class="price-old"><i class="fa-solid fa-tags"></i> 338.000 đ</span></div><button class="btn-add">+</button></div>
+            </div>
+            <div class="card" data-category="all chicken chicken-set">
+                <button class="btn-heart"><i class="fa-solid fa-heart"></i></button>
+                <div class="card-img-holder"><img src="{% static 'blog/images/yeu_thuong_3.webp' %}"></div>
+                <div class="card-title">Yêu Thương 3</div><div class="card-desc">01 Chicken ball rice<br>01 Soy chicken rice</div>
+                <div class="card-action"><div class="price-group"><span class="price-current">142.000 đ</span><span class="price-old"><i class="fa-solid fa-tags"></i> 174.000 đ</span></div><button class="btn-add">+</button></div>
+            </div>
+            <div class="card" data-category="all chicken rice-spaghetti">
+                <button class="btn-heart"><i class="fa-solid fa-heart"></i></button>
+                <div class="card-img-holder"><img src="{% static 'blog/images/yeu_thuong_01.webp' %}"></div>
+                <div class="card-title">Yêu Thương 01</div><div class="card-desc">02 Fried Chicken<br>02 Spaghetti (M)</div>
+                <div class="card-action"><div class="price-group"><span class="price-current">142.000 đ</span><span class="price-old"><i class="fa-solid fa-tags"></i> 177.000 đ</span></div><button class="btn-add">+</button></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.btn-heart').forEach(b => b.addEventListener('click', function(e) {
+            e.stopPropagation(); this.classList.toggle('liked');
+        }));
+
+        document.querySelectorAll('.menu-item').forEach(item => item.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            const cat = this.getAttribute('data-category');
+            document.querySelectorAll('.card').forEach(c => c.classList.toggle('hidden', cat !== 'all' && !c.getAttribute('data-category').split(' ').includes(cat)));
+        }));
+
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const v = this.value.toLowerCase().trim();
+            document.querySelectorAll('.card').forEach(c => {
+                const match = c.querySelector('.card-title').textContent.toLowerCase().includes(v) || c.querySelector('.card-desc').textContent.toLowerCase().includes(v);
+                c.classList.toggle('hidden', !match);
+            });
+        });
+
+        document.querySelectorAll('.btn-add').forEach(b => b.addEventListener('click', function() {
+            const name = this.closest('.card').querySelector('.card-title').textContent;
+            alert(`Đã thêm món "${name}" thành công!`);
+        }));
+    </script>
+</body>
+</html>

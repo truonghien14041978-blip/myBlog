@@ -1,0 +1,196 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace GeometryDashMini
+{
+    public partial class Form1 : Form
+    {
+        // --- CẤU HÌNH BIẾN MÔI TRƯỜNG VÀ VẬT LÝ ---
+        private int floorY = 320;
+        private int playerSize = 40;
+        private int playerX = 100;
+        private float playerY = 280;
+        private float playerVelocity = 0;
+        private float gravity = 1.2f;
+        private float jumpStrength = -16f;
+        private bool isJumping = false;
+
+        // Chướng ngại vật (Gai nhọn)
+        private int obstacleWidth = 30;
+        private int obstacleHeight = 40;
+        private List<int> obstacles = new List<int>();
+        private float obstacleSpeed = 7f;
+        private int spawnTimer = 0;
+        private Random rand = new Random();
+
+        // Trạng thái game
+        private int score = 0;
+        private bool isGameOver = false;
+        private Timer gameTimer;
+
+        public Form1()
+        {
+            // Bật DoubleBuffered để game chạy mượt, không bị nhấp nháy màn hình
+            this.DoubleBuffered = true;
+            
+            // Cấu hình kích thước cửa sổ
+            this.Width = 800;
+            this.Height = 450;
+            this.Text = "Geometry Dash Mini - Visual Studio C#";
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.FormBorderStyle = FormBorderStyle.FixedSingle;
+            this.MaximizeBox = false;
+
+            // Đăng ký sự kiện phím và vẽ đồ họa trực tiếp bằng Code
+            this.KeyDown += new KeyEventHandler(Form1_KeyDown);
+            this.Paint += new PaintEventHandler(Form1_Paint);
+
+            // Khởi tạo Bộ đếm thời gian (Game Loop)
+            gameTimer = new Timer();
+            gameTimer.Interval = 20; // Chạy ở tốc độ ~50 FPS
+            gameTimer.Tick += new EventHandler(GameLoop);
+            
+            ResetGame();
+        }
+
+        private void ResetGame()
+        {
+            playerY = floorY - playerSize;
+            playerVelocity = 0;
+            isJumping = false;
+            obstacles.Clear();
+            obstacleSpeed = 7f;
+            score = 0;
+            isGameOver = false;
+            gameTimer.Start();
+        }
+
+        // --- VÒNG LẶP CHÍNH CỦA GAME ---
+        private void GameLoop(object sender, EventArgs e)
+        {
+            if (isGameOver) return;
+
+            // 1. Xử lý Trọng lực nhân vật
+            playerVelocity += gravity;
+            playerY += playerVelocity;
+
+            // Giới hạn chạm đất
+            if (playerY >= floorY - playerSize)
+            {
+                playerY = floorY - playerSize;
+                playerVelocity = 0;
+                isJumping = false;
+            }
+
+            // 2. Tự động tạo Gai nhọn ngẫu nhiên khoảng cách
+            spawnTimer++;
+            if (spawnTimer > rand.Next(50, 90))
+            {
+                // Đảm bảo khoảng cách an toàn giữa 2 gai
+                if (obstacles.Count == 0 || (this.Width - obstacles[obstacles.Count - 1]) > 220)
+                {
+                    obstacles.Add(this.Width);
+                    spawnTimer = 0;
+                }
+            }
+
+            // 3. Di chuyển gai & Kiểm tra va chạm (Hitbox)
+            Rectangle playerRect = new Rectangle(playerX, (int)playerY, playerSize, playerSize);
+            List<int> updatedObstacles = new List<int>();
+
+            foreach (int obsX in obstacles)
+            {
+                int newX = obsX - (int)obstacleSpeed;
+                Rectangle obsRect = new Rectangle(newX, floorY - obstacleHeight, obstacleWidth, obstacleHeight);
+
+                // Nếu đụng trúng gai -> Thua cuộc
+                if (playerRect.IntersectsWith(obsRect))
+                {
+                    isGameOver = true;
+                    gameTimer.Stop();
+                }
+
+                // Giữ lại gai nếu chưa chạy khuất màn hình bên trái
+                if (newX + obstacleWidth > 0)
+                {
+                    updatedObstacles.Add(newX);
+                }
+                else
+                {
+                    // Vượt qua thành công -> Cộng điểm
+                    score++;
+                    // Cứ tăng 5 điểm thì game nhanh hơn một chút
+                    if (score % 5 == 0) obstacleSpeed += 0.8f;
+                }
+            }
+            obstacles = updatedObstacles;
+
+            // Lệnh ép Form phải vẽ lại giao diện (gọi hàm Form1_Paint)
+            this.Invalidate();
+        }
+
+        // --- ĐIỀU KHIỂN PHÍM ---
+        private void Form1_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Space || e.KeyCode == Keys.Up)
+            {
+                if (isGameOver)
+                {
+                    ResetGame();
+                }
+                else if (!isJumping) // Chỉ được nhảy khi đang đứng trên đất
+                {
+                    playerVelocity = jumpStrength;
+                    isJumping = true;
+                }
+            }
+        }
+
+        // --- VẼ ĐỒ HỌA GAME (RENDER) ---
+        private void Form1_Paint(object sender, PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+
+            // Tô màu nền bầu trời tối
+            g.Clear(Color.FromArgb(15, 15, 25));
+
+            // Vẽ sàn và đường neon xanh đặc trưng
+            g.FillRectangle(new SolidBrush(Color.FromArgb(40, 40, 60)), 0, floorY, this.Width, this.Height - floorY);
+            g.DrawLine(new Pen(Color.FromArgb(0, 180, 255), 4), 0, floorY, this.Width, floorY);
+
+            // Vẽ Nhân vật (Khối vuông Cyan)
+            g.FillRectangle(Brushes.Cyan, playerX, playerY, playerSize, playerSize);
+            // Vẽ thêm 2 mắt cho khối vuông ngầu hơn
+            g.FillRectangle(Brushes.Black, playerX + 22, (int)playerY + 10, 6, 12);
+            g.FillRectangle(Brushes.Black, playerX + 32, (int)playerY + 10, 6, 12);
+
+            // Vẽ các Chướng ngại vật (Hình tam giác cân màu đỏ)
+            foreach (int obsX in obstacles)
+            {
+                Point p1 = new Point(obsX, floorY);
+                Point p2 = new Point(obsX + obstacleWidth, floorY);
+                Point p3 = new Point(obsX + obstacleWidth / 2, floorY - obstacleHeight);
+                g.FillPolygon(Brushes.Tomato, new Point[] { p1, p2, p3 });
+            }
+
+            // Hiển thị Score chữ đậm màu trắng
+            Font scoreFont = new Font("Arial", 16, FontStyle.Bold);
+            g.DrawString("SCORE: " + score, scoreFont, Brushes.White, 20, 20);
+
+            // Giao diện khi Game Over
+            if (isGameOver)
+            {
+                // Phủ một lớp màu đen mờ lên màn hình
+                g.FillRectangle(new SolidBrush(Color.FromArgb(180, 0, 0, 0)), 0, 0, this.Width, this.Height);
+
+                Font goFont = new Font("Arial", 36, FontStyle.Bold);
+                Font hintFont = new Font("Arial", 14, FontStyle.Regular);
+
+                g.DrawString("GAME OVER", goFont, Brushes.Red, this.Width / 2 - 140, this.Height / 2 - 60);
+                g.DrawString("Press SPACE or UP to Restart", hintFont, Brushes.White, this.Width / 2 - 140, this.Height / 2 + 10);
+            }
+        }
+    }
+}
