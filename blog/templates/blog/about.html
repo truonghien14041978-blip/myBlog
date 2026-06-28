@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Lotteria</title>
+    <style>
+        /* 1. THIẾT LẬP CHUNG */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { background-color: #f8fafc; padding: 0 20px 20px 20px; }
+        .container { max-width: 1240px; margin: 0 auto; }
+        
+        /* 2. THANH MENU ĐIỀU HƯỚNG */
+        .nav-header {
+            display: flex;
+            gap: 30px;
+            padding: 20px 0;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 30px;
+        }
+        .nav-link {
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 700;
+            color: #002840;
+            text-transform: uppercase;
+            padding-bottom: 15px;
+            position: relative;
+        }
+        .nav-link:hover, .nav-link.active { color: #ff4f64; }
+        .nav-link:hover::after, .nav-link.active::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -1px;
+            width: 100%;
+            height: 3px;
+            background-color: #ff4f64;
+        }
+
+        /* 3. PHẦN NỘI DUNG GIỚI THIỆU */
+        .about-content {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            line-height: 1.8;
+            color: #334155;
+        }
+        .about-content h2 {
+            color: #002840;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        .about-content p { margin-bottom: 15px; }
+        .about-content ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+        .about-content li { margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-header">
+            <a href="/news" class="nav-link">Order Now</a>
+            <a href="/Franchising" class="nav-link">Franchising</a>
+            <a href="/store" class="nav-link">Store</a>
+            <a href="/about" class="nav-link active">About Lotteria</a>
+        </div>
+
+        <div class="about-content">
+            <h2>GIỚI THIỆU VỀ LOTTERIA VIỆT NAM</h2>
+            <p>Lotteria là chuỗi nhà hàng thức ăn nhanh trực thuộc tập đoàn Lotte – một trong năm tập đoàn lớn nhất Hàn Quốc. Suốt 7 năm liền đứng vị trí số 1 về “Brand Power”, được cấp bởi “Korea Management Association”, và được chọn là vị trí số 1 về năng lực cạnh tranh thương hiệu với danh hiệu “Brand Stock” của cơ quan đánh giá giá trị thương hiệu.</p>
+            
+            <p>Trong suốt thời gian qua, Lotteria đã nỗ lực không ngừng để cung cấp cho khách hàng các dịch vụ chu đáo, ân cần và không ngừng nghiên cứu để phát triển nền văn hóa ẩm thực tốt cho sức khoẻ. Hơn nữa, để đảm bảo vệ sinh, an toàn thực phẩm và bảo vệ môi trường, Lotteria tự hào đạt được các chứng nhận quốc tế như:</p>
+            
+            <ul>
+                <li><strong>An toàn thực phẩm:</strong> (RVA HACCP)</li>
+                <li><strong>Vệ sinh môi trường:</strong> (ISO 14001)</li>
+                <li><strong>Chất lượng sản phẩm:</strong> (ISO 9001)</li>
+            </ul>
+
+            <p>Lotteria có mặt tại thị trường Việt Nam từ năm 1998. Hiện nay, mang tầm vóc của doanh nghiệp quốc tế, Lotteria đang dẫn đầu ngành công nghiệp ăn uống quốc nội với hơn 240 nhà hàng tại 52 tỉnh/thành trên cả nước. Đây là kết quả của những nỗ lực không ngừng mà Lotteria đạt được.</p>
+        </div>
+    </div>
+</body>
+</html>

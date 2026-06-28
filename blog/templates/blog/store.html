@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store - Lotteria</title>
+    <style>
+        /* 1. THIẾT LẬP CHUNG */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { background-color: #f8fafc; padding: 0 20px 20px 20px; }
+        .container { max-width: 1240px; margin: 0 auto; }
+        
+        /* 2. THANH MENU ĐIỀU HƯỚNG */
+        .nav-header {
+            display: flex;
+            gap: 30px;
+            padding: 20px 0;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 30px;
+        }
+        .nav-link {
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 700;
+            color: #002840;
+            text-transform: uppercase;
+            padding-bottom: 15px;
+            position: relative;
+        }
+        .nav-link:hover, .nav-link.active { color: #ff4f64; }
+        .nav-link:hover::after, .nav-link.active::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -1px;
+            width: 100%;
+            height: 3px;
+            background-color: #ff4f64;
+        }
+
+        /* 3. PHẦN DANH SÁCH CỬA HÀNG */
+        .store-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .store-card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .store-card:hover { transform: translateY(-5px); border-color: #ff4f64; }
+        .store-card h3 { color: #ff4f64; margin-bottom: 10px; font-size: 18px; }
+        .store-card p { color: #4a5568; line-height: 1.6; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-header">
+            <a href="/news" class="nav-link">Order Now</a>
+            <a href="/Franchising" class="nav-link">Franchising</a>
+            <a href="/store" class="nav-link active">Store</a>
+            <a href="/about" class="nav-link">About Lotteria</a>
+        </div>
+
+        <div class="store-list">
+            <div class="store-card">
+                <h3>Lotteria Diamond Plaza</h3>
+                <p>Tầng 4, Diamond Plaza, 34 Lê Duẩn, P. Bến Nghé, Quận 1, TP.HCM</p>
+            </div>
+            <div class="store-card">
+                <h3>Lotteria Lotte Center</h3>
+                <p>Tầng 6, Lotte Center, 54 Liễu Giai, P. Cống Vị, Quận Ba Đình, Hà Nội</p>
+            </div>
+            <div class="store-card">
+                <h3>Lotteria Vincom Đà Nẵng</h3>
+                <p>Tầng 4, Vincom Plaza, 910A Ngô Quyền, P. An Hải Bắc, Q. Sơn Trà, Đà Nẵng</p>
+            </div>
+            <div class="store-card">
+                <h3>Lotteria Cần Thơ</h3>
+                <p>Tầng 3, Lotte Mart Cần Thơ, 84 Mậu Thân, P. An Hòa, Q. Ninh Kiều, Cần Thơ</p>
+            </div>
+            <div class="store-card">
+                <h3>Lotteria Bitexco</h3>
+                <p>Tầng 3, Bitexco Financial Tower, 2 Hải Triều, Q.1, TP.HCM</p>
+            </div>
+            <div class="store-card">
+                <h3>Lotteria Aeon Mall Hà Đông</h3>
+                <p>Tầng 2, Aeon Mall, Tổ dân phố Hoàng Văn Thụ, Q. Hà Đông, Hà Nội</p>
+            </div>
+            <div class="store-card">
+                <h3>Lotteria Landmark 81</h3>
+                <p>Tầng B1, Landmark 81, 720A Điện Biên Phủ, Q. Bình Thạnh, TP.HCM</p>
+            </div>
+            <div class="store-card">
+                <h3>Lotteria Nha Trang Center</h3>
+                <p>Tầng 4, Nha Trang Center, 20 Trần Phú, TP. Nha Trang, Khánh Hòa</p>
+            </div>
+            <div class="store-card">
+                <h3>Lotteria Vincom Hải Phòng</h3>
+                <p>Tầng 4, Vincom Plaza, 1 Lê Thánh Tông, Q. Ngô Quyền, Hải Phòng</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
